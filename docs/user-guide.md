@@ -123,6 +123,8 @@ A live view of a note, or part of it.
 
 A page of a vault PDF, or a cropped part of it.
 
+![The crop editor](images/crop-editor.png)
+
 - **Crop:** double-click the region (or **Crop** on its menu). Drag a
   rectangle over the page; type a page number, use Page Up and Page Down,
   zoom from 100 to 400 %, jump through the PDF's bookmarks, or search its
@@ -175,6 +177,8 @@ Exports print the current state, or blank boxes for pencil play
 
 ## Arranging
 
+![Arrange mode with a note selected and its context bar open](images/arrange.png)
+
 - **Select:** click; **Shift + click** adds or removes; **Shift + drag** on
   empty paper selects everything the box touches. **Esc** deselects.
 - **Move:** drag (snaps to the grid and to smart guides; **Alt** places
@@ -202,6 +206,8 @@ while you were editing it, and a frozen note can't be edited. The context
 bar's **Open** opens the note in a pane to the side.
 
 ## Use mode
+
+![A patchwork in Use mode: checklists, a tracker, an image and a PDF region](images/board.png)
 
 Switch the toolbar from **Arrange** to **Use** to turn the patchwork into a
 dashboard:
@@ -250,6 +256,8 @@ The toolbar's **Settings** applies to this patchwork only:
 - **Title**, used in the exported PDF and the `{title}` token.
 
 ## Export
+
+![The export dialog](images/export.png)
 
 **Export** on the toolbar (or **Export this page** on a page's menu):
 
