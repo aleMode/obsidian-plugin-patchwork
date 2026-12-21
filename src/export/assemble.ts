@@ -277,6 +277,6 @@ export async function assemble(input: AssembleInput): Promise<AssembleResult> {
 	addOutline(doc, input.pages.flatMap((p, i) => (p.name && firstSheet.has(i) ? [{ title: p.name, pageIndex: firstSheet.get(i)! }] : [])));
 	if (input.pageLabels) addPageLabels(doc, doc === out ? input.pageLabels : sheetLabels(input.sheets!, input.pageLabels, input.pageNames ?? []));
 	doc.setTitle(input.title);
-	doc.setCreator('Patchwork for Obsidian');
+	doc.setCreator('Patchwork Boards for Obsidian');
 	return { bytes: await doc.save(), problems };
 }

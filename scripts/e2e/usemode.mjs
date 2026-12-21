@@ -36,7 +36,7 @@ try {
 		if (vv.getAbstractFileByPath('_e2e')) await vv.delete(vv.getAbstractFileByPath('_e2e'), true);
 		await vv.createFolder('_e2e');
 		await vv.create('${NOTE}', '# Tasks\\n\\n## Today\\n\\n- [ ] first\\n- [ ] second, see [[Goblin]]\\n\\n> [!note]\\n> - [x] in a callout\\n\\n## Later\\n\\n- [ ] later\\n');
-		await app.plugins.plugins.patchwork.createBoard(vv.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(vv.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 800));
 		${V} app.workspace.setActiveLeaf(L, { focus: true });
 		v.store.update((f) => ({ ...f, pages: [{ ...f.pages[0], id: 'a', name: 'Front', modules: [

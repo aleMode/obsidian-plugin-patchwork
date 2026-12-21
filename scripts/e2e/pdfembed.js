@@ -5,7 +5,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok: !!ok, ...(ok ? {} : { detail }) });
 const vault = app.vault;
-const plugin = app.plugins.plugins.patchwork;
+const plugin = app.plugins.plugins['patchwork-boards'];
 const DIR = '_e2e';
 const until = async (fn, ms = 8000) => {
 	const end = Date.now() + ms;

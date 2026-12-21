@@ -14,7 +14,7 @@ Licences of bundled third-party packages are at the end of this file.
 const prod = process.argv[2] === 'production';
 
 // Dev builds go straight into the test vault so Obsidian picks them up on reload.
-const DEV_PLUGIN_DIR = 'test-vault/.obsidian/plugins/patchwork';
+const DEV_PLUGIN_DIR = 'test-vault/.obsidian/plugins/patchwork-boards';
 const outdir = prod ? '.' : DEV_PLUGIN_DIR;
 
 const copyAssets = {

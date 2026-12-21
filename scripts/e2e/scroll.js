@@ -18,7 +18,7 @@ if (d) await vault.delete(d, true);
 await vault.createFolder(DIR);
 try {
 	await vault.create(`${DIR}/Long.md`, Array.from({ length: 12 }, (_, i) => `## Part ${i + 1}\n\n${'word '.repeat(40)}`).join('\n\n'));
-	const file = await app.plugins.plugins.patchwork.createBoard(vault.getAbstractFileByPath(DIR));
+	const file = await app.plugins.plugins['patchwork-boards'].createBoard(vault.getAbstractFileByPath(DIR));
 	await sleep(300);
 	const view = app.workspace.getLeavesOfType('patchwork-board').map((l) => l.view).find((v) => v.file === file);
 	app.workspace.setActiveLeaf(app.workspace.getLeavesOfType('patchwork-board').find((l) => l.view === view), { focus: true });

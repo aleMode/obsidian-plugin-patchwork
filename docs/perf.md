@@ -1,6 +1,6 @@
 # Performance notes
 
-Measured with `scripts/perf/stressBoard.js` (run inside Obsidian via `node scripts/cdp.mjs -f scripts/perf/stressBoard.js`). It generates a 100-page × 3-module board (`Patchwork: Generate stress board`) from the test vault: fixture notes, the fixture PDF, a test image, and a 64 MB illustrated rulebook PDF (local only, not committed).
+Measured with `scripts/perf/stressBoard.js` (run inside Obsidian via `node scripts/cdp.mjs -f scripts/perf/stressBoard.js`). It generates a 100-page × 3-module board (the development-build command *Generate stress-test board*, or `plugin.createStressBoard`) from the test vault: fixture notes, the fixture PDF, a test image, and a 64 MB illustrated rulebook PDF (local only, not committed).
 
 Machine: Linux, 30 GB RAM, 1× display scaling, Obsidian 1.14.4 (Electron 43). Display refresh ~144 Hz, so a smooth frame is ~7 ms.
 

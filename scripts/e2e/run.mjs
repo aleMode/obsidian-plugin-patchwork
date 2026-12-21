@@ -16,7 +16,7 @@ const suites = readdirSync(dir).filter((f) => f !== 'run.mjs' && /\.(m?js)$/.tes
 // E2E_KEEP_WINDOW=1 leaves the window as it is.
 const SIZE = [1920, 1040];
 const cdp = await connect();
-await cdp.evaluate(`await app.plugins.disablePlugin('patchwork'); await app.plugins.enablePluginAndSave('patchwork');`);
+await cdp.evaluate(`await app.plugins.disablePlugin('patchwork-boards'); await app.plugins.enablePluginAndSave('patchwork-boards');`);
 const before = process.env.E2E_KEEP_WINDOW ? null : await cdp.evaluate(`
 	const w = require('@electron/remote').getCurrentWindow();
 	const was = { bounds: w.getBounds(), maximized: w.isMaximized() };

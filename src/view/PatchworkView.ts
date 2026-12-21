@@ -168,7 +168,7 @@ export class PatchworkView extends TextFileView {
 			return false;
 		}
 		if (closing) {
-			new Notice(`Patchwork: "${file.name}" changed on disk while you were editing. Your version was saved as "${copy.path}".`, 0);
+			new Notice(`Patchwork Boards: "${file.name}" changed on disk while you were editing. Your version was saved as "${copy.path}".`, 0);
 			return true;
 		}
 		new ConflictModal(this, file.name, copy.path, async () => {
@@ -220,7 +220,7 @@ export class PatchworkView extends TextFileView {
 function offerClipboard(fileName: string, text: string, error: unknown) {
 	const why = error instanceof Error ? error.message : String(error);
 	const frag = createFragment((f) => {
-		f.createDiv({ text: `Patchwork: "${fileName}" changed on disk while you were editing, and your version could not be saved as a copy (${why}).` });
+		f.createDiv({ text: `Patchwork Boards: "${fileName}" changed on disk while you were editing, and your version could not be saved as a copy (${why}).` });
 		f.createEl('button', { text: 'Copy my version' }, (b) =>
 			b.addEventListener('click', (e) => {
 				e.stopPropagation();

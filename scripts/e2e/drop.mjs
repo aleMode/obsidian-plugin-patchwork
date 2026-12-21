@@ -20,7 +20,7 @@ try {
 		const v = app.vault;
 		if (v.getAbstractFileByPath('_e2e')) await v.delete(v.getAbstractFileByPath('_e2e'), true);
 		await v.createFolder('_e2e');
-		await app.plugins.plugins.patchwork.createBoard(v.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(v.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 400));`);
 	await inView('s.zoomToFit(); await new Promise((r) => setTimeout(r, 300));');
 	const page = await inView("const r = view.contentEl.querySelector('.pw-page-paper').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height };");

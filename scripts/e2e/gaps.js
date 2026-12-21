@@ -4,7 +4,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok: !!ok, ...(ok ? {} : { detail }) });
 const vault = app.vault;
-const plugin = app.plugins.plugins.patchwork;
+const plugin = app.plugins.plugins['patchwork-boards'];
 const DIR = '_e2e';
 const EXPORT = { format: 'pdf', pages: 'all', range: '', sheet: 'native', orientation: 'auto', overlap: 0, fitSmallPages: false, tileLabels: false, inkSaver: false, layout: 'single', bleed: 0, cropMarks: false, quality: 'best', dpi: 150, open: false };
 const d = vault.getAbstractFileByPath(DIR);

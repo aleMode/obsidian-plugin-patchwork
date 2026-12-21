@@ -1,6 +1,6 @@
 # Open questions
 
-Questions raised while building, each with the recommended answer we are proceeding on. Revisit at the milestone noted.
+Questions raised while building, each with the recommended answer we are proceeding on. Revisit at the milestone noted. **Status on 2026-12-21:** every question has an answer; the only one still waiting on a check is Q2's printed tile, listed in `docs/qa.md`.
 
 ## Pinned for review
 
@@ -12,6 +12,7 @@ Questions raised while building, each with the recommended answer we are proceed
 - **Current answer:** tile count per axis is `max(1, ceil((page − overlap − ε) / (sheet − overlap)))` with ε = 0.1 mm, so float error like 297.0000001 mm never adds a near-empty tile. Overlap must be ≥ 0 and < sheet side.
 - **Check at M2:** confirm with unit tests (exact fit, off-by-one, just-over-ε, overlap) **and** a real export that a page exactly N sheets wide gives N tiles, and that a page just over ε larger gets an extra tile. Also confirm that clipping up to 0.1 mm at the edge is invisible in print.
 - **Note from S1:** Chromium rounds printed page sizes slightly (210 mm → 209.89 mm), so the export test should allow ~0.3 mm.
+- **Status (2026-12-21):** the unit tests are in `tests/model/tiling.test.ts` (exact fit, float error, just over the tolerance, overlap). Left: a printed tile, in `docs/qa.md` ("Carried over from spikes").
 
 ## Resolved
 
@@ -26,9 +27,11 @@ Questions raised while building, each with the recommended answer we are proceed
 ### Q5. How is PNG export rasterized?
 - **Recommendation:** print to PDF, then render that PDF to PNG with Obsidian's PDF.js. One renderer for both formats.
 - **Evidence from spikes:** S1/S5 already rasterized their printed PDFs this way for inspection, and S4 sets the tile cap (8192 px per side).
+- **Built (M2):** PNG export renders the final PDF with PDF.js (`src/export/exportPng.ts`).
 
 ### Q6. Page layout units on screen
 - **Recommendation:** lay out page content in real CSS mm (and note text in pt), zoom with a CSS transform. Screen and print then share one layout.
+- **Built (M0):** as recommended; see Q19 for its one cost.
 
 ### Q7. Transitive embed dependencies
 - **Decided in SPEC v0.3** (section 7).
@@ -50,6 +53,7 @@ Questions raised while building, each with the recommended answer we are proceed
 ### Q10. Mermaid guard
 - Obsidian 1.14 asks per vault before rendering Mermaid; until allowed, the guard box renders in its place.
 - **Recommendation:** during export settle, detect `.mermaid-wrapper.is-guarded` and warn ("allow Mermaid diagrams in this vault first") instead of printing the guard box.
+- **Built:** the export reports it as a problem, with the page and module (`src/export/printHost.ts`).
 
 ### Q11. PNG sheets larger than the raster tile cap
 - **Decided in M2 (SPEC v0.7):** option (a), several files named `-r1c1`, `-r1c2`, …
@@ -82,10 +86,12 @@ Questions raised while building, each with the recommended answer we are proceed
 ### Q16. Interface layout: sidebar, context bar, dialogs
 - The inspector needs about 23 rows for a note or PDF module in a 300 px column, board settings live in four places (five of them duplicated), and several actions are only commands. Full inventory and proposal: `docs/ui-reorganisation.md` sections 1–3.
 - **Recommendation:** a floating context bar plus a short tabbed properties popover for pages and modules, one Board dialog, an Export menu, and the inspector kept only as an optional dock. Nothing is lost: the command palette keeps every action.
+- **Built (2026-10-20, SPEC v0.9–v0.10):** as recommended; the "Board dialog" is the Patchwork settings dialog.
 
 ### Q17. Editing notes in place (like Canvas)
 - Obsidian has no public embeddable editor. Plain CodeMirror 6 is available without a new dependency; the Live Preview look needs undocumented internals (hard rule 6). Options A (text modules), B (notes, plain editor), C (internals) in `docs/ui-reorganisation.md` section 4.
 - **Recommendation:** A, then B; spike C (S8) only if raw-markdown editing feels too bare. Double-click edits inline and "open note" moves to the context bar, right-click and Alt + double-click, which changes SPEC 5.x (changelog).
+- **Built:** A and B, with a plain text area and a small formatting bar; C was dropped (Q18).
 
 ### Q18. Live Preview editing (option C)
 - **Dropped (2026-10-20).** The user prefers a display mode to editing in Obsidian's editor: a patchwork gets a **Use** mode where content is live (links, checkboxes, plugin buttons) and nothing moves, next to today's **Arrange**. Plan and decisions: `docs/use-mode-plan.md`. In-place editing stays the plain text area (A and B).
@@ -99,3 +105,4 @@ Answers given on `docs/review-checklist.md` section 2; where they change behavio
 - **Product:** a general page, PDF, image and dashboard builder, not a tool for one game. No dice rolling, encounter tracker, character templates or separate session-state file (Q1–Q4); table-play features F1–F15 are not planned. A public release may come later (Q8); exports from commercial PDFs need no extra warning (Q9).
 - **Behaviour:** linked frames kept off master pages (B8). Use-mode undo limited to edits since entering Use, one history shared with Arrange (B10). Popout windows supported (Q5). Manual page order dropped (Q6). `renderDpi` removed. A heading retyped in place is followed across the open patchwork. Dropped PDFs queue their crop editors. A shape forces a PDF region to raster only where it paints over it.
 - **Repo:** stray files removed; the stress-test command stays visible; Windows in CI; Windows is a supported dev platform (Q10); the e2e runner sizes its window.
+- **Changed since:** the stress-test command is in development builds only (`src/dev/`, behind `PW_DEV`), so a release has neither the command nor its code. The plugin id became `patchwork-boards` for the community directory (2026-12-21), where `patchwork` was taken.
