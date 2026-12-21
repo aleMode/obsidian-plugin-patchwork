@@ -12,7 +12,7 @@ import { findModule, mapModule } from '../store/pageOps';
 // so links are opened and checkboxes written back here.
 
 /** The id Patchwork registers with Page preview, so Ctrl/Cmd-hovering a link shows the note. */
-export const HOVER_SOURCE = 'patchwork';
+export const HOVER_SOURCE = 'patchwork-boards';
 
 /** Internal links: <a> from Obsidian's renderer and Dataview, <span> in Bases tables. */
 const LINK = '.internal-link[data-href], a.internal-link';

@@ -21,7 +21,7 @@ try {
 		const d = vault.getAbstractFileByPath('_e2e');
 		if (d) await vault.delete(d, true);
 		await vault.createFolder('_e2e');
-		const file = await app.plugins.plugins.patchwork.createBoard(vault.getAbstractFileByPath('_e2e'));
+		const file = await app.plugins.plugins['patchwork-boards'].createBoard(vault.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 300));
 		const view = app.workspace.getLeavesOfType('patchwork-board').map((l) => l.view).find((v) => v.file === file);
 		view.store.update((f) => ({ ...f, pages: [{ ...f.pages[0], modules: [
@@ -69,7 +69,7 @@ try {
 
 	const out = await inView(`
 		await view.surface.runExport({ format: 'pdf', pages: 'all', range: '', sheet: 'native', orientation: 'auto', overlap: 0, fitSmallPages: false, tileLabels: false, inkSaver: false, layout: 'single', bleed: 0, cropMarks: false, quality: 'best', dpi: 150, open: false, base: '_e2e/out' });
-		const plugin = app.plugins.plugins.patchwork;
+		const plugin = app.plugins.plugins['patchwork-boards'];
 		const doc = await plugin.pdfDocs.acquire('_e2e/out.pdf');
 		const text = (await (await doc.getPage(1)).getTextContent()).items.map((t) => t.str).join(' ');
 		plugin.pdfDocs.release('_e2e/out.pdf');

@@ -256,7 +256,7 @@ function dropFile(board: BoardViewport, file: TFile, page: Page, at: Point, queu
 			modal.open();
 		});
 	}
-	new Notice(`Patchwork can't place .${ext} files yet.`);
+	new Notice(`Patchwork Boards can't place .${ext} files yet.`);
 	return Promise.resolve();
 }
 

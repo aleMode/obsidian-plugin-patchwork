@@ -21,7 +21,7 @@ try {
 		const vault = app.vault;
 		if (vault.getAbstractFileByPath('_e2e')) await vault.delete(vault.getAbstractFileByPath('_e2e'), true);
 		await vault.createFolder('_e2e');
-		await app.plugins.plugins.patchwork.createBoard(vault.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(vault.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 700));
 		${V} app.workspace.setActiveLeaf(L, { focus: true });`);
 

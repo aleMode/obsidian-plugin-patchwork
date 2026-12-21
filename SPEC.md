@@ -1,6 +1,8 @@
-# Patchwork — Product & Technical Spec
+# Patchwork Boards — Product & Technical Spec
 
-Status: draft v0.19 · 2026-11-14 · Target: Obsidian desktop plugin (TypeScript)
+Status: v0.21, as built · 2026-12-21 · Target: Obsidian desktop plugin (TypeScript), released as **Patchwork Boards** (id `patchwork-boards`)
+
+The user guide is `docs/user-guide.md`; how the code is organised today is `docs/technical-manual.md`. This spec keeps the product rules, the data model (§6) and the design history (Changelog).
 
 ## 1. Summary
 
@@ -279,7 +281,7 @@ Rules:
 
 Stack: TypeScript (strict), esbuild, Obsidian API, vanilla DOM (Obsidian's `createEl` helpers) for the board to keep the bundle small, Vitest for pure logic. Start from the official `obsidian-sample-plugin` template. Runtime dependency: `@cantoo/pdf-lib` (MIT, maintained fork of `pdf-lib`, ~580 KB minified), justified by spike S8: Chromium cannot place vector PDF content or write bookmarks and page labels.
 
-As built (v0.18):
+As built (v0.18; the current tree, with the modules added since, is in `docs/technical-manual.md` §4):
 
 ```
 src/
@@ -307,7 +309,7 @@ tests/                     Vitest, mirroring src/
 
 Layers: `model` knows nothing about Obsidian or the DOM. `store` mutates the model through commands. `view` renders the store. `sources` and `render` supply content to modules. `export` builds an offscreen print host from the same model.
 
-File I/O: `PatchworkView extends TextFileView`. `setViewData` parses and migrates; `getViewData` serializes; saves go through `requestSave()` (debounced, ~2 s) wrapped by the external-change check in section 6. Register extension `patchwork` so it shows in the file explorer. Add commands: "Patchwork: New board", "Patchwork: Add page", "Patchwork: Export…".
+File I/O: `PatchworkView extends TextFileView`. `setViewData` parses and migrates; `getViewData` serializes; saves go through `requestSave()` (debounced, ~2 s) wrapped by the external-change check in section 6. Register extension `patchwork` so it shows in the file explorer. Commands: "New patchwork", "Add page", "Export…" and one per toolbar action (the palette prefixes them with the plugin name).
 
 Rendering notes via `MarkdownRenderer.render(app, markdown, el, sourcePath, component)` with a per-module child `Component` for cleanup. Spike S2 showed it renders note, section, block and image embeds natively (and stops embed cycles itself), so we do **not** expand embeds ourselves. Render into an attached, offscreen container so async content (embeds, Dataview) settles.
 
@@ -329,7 +331,7 @@ Strategies:
 6. **Note modules:** render once and keep DOM while visible; unmount when culled. Use `content-visibility: auto` where safe.
 7. **Debounce** vault events and save requests. Coalesce drag/resize into single undo steps.
 8. **Export memory control:** process one output sheet at a time, release canvases between sheets, tile rasters so no single canvas exceeds **8192 × 8192 px**. Spike S4 measured Chromium's hard limits (area ≤ 16384² px, side ≤ 65535 px) and found that exceeding them fails **silently** (blank pixels, no error), so every allocated export canvas is verified by drawing and reading back one pixel, and export fails loudly if the probe fails.
-9. **Stress tooling:** command "Patchwork: Generate stress board" creates N pages × M modules from vault files, for manual profiling and an automated smoke test of the model layer.
+9. **Stress tooling:** command "Generate stress-test board" creates N pages × M modules from vault files, for manual profiling and an automated smoke test of the model layer. Development builds only (`src/dev/`, `PW_DEV`).
 
 ## 9. Export
 
@@ -427,11 +429,13 @@ Known costs of vector modules (spike S8), stated in the export dialog's help: th
 
 ## 13. Open decisions
 
-- Licence (MIT recommended since no MCM code is reused).
-- Plugin id: `patchwork` if free in the community list, otherwise `patchwork-boards`.
-- Minimum Obsidian version (take the current sample-plugin default, raise only if an API needs it).
-- ~~Whether `pdf-lib` is bundled~~: decided in v0.4, `@cantoo/pdf-lib` is bundled (spike S8).
-- Default export DPI (200 proposed).
+All decided:
+
+- Licence: **MIT** (no MCM code is reused).
+- Plugin id: **`patchwork-boards`**, name **Patchwork Boards** (v0.21): `patchwork` and "Patchwork" belong to another plugin in the community directory. The file extension and the view types keep `patchwork`.
+- Minimum Obsidian version: **1.6.7**, the oldest tested; the API floor is 1.6.6 (`docs/open-questions.md` Q12).
+- Whether `pdf-lib` is bundled: decided in v0.4, `@cantoo/pdf-lib` is bundled (spike S8).
+- Default export DPI: **200**.
 
 ## 14. Research notes
 
@@ -443,44 +447,6 @@ Known costs of vector modules (spike S8), stated in the export dialog's help: th
 
 ## Changelog
 
-- **v0.3 · 2026-10-19** (after spikes S1–S7, see `docs/spike-results.md`)
-  - Embeds are rendered by `MarkdownRenderer` natively; dropped our own embed expansion. Live updates use a transitive dependency set built from `metadataCache` embeds.
-  - Documented the light paper scope mechanism (re-declare `body` variables under `.pw-paper.theme-light`).
-  - Saves check for external changes and never silently overwrite them.
-  - Raster export canvases are capped at 8192 × 8192 px and verified with a pixel probe.
-  - Print pipeline (section 9.1) not yet changed: a two-stage Chromium + `pdf-lib` pipeline is under discussion.
-- **v0.7 · 2026-10-20** (M2 complete)
-  - `{pages}` is the last page's number; `{date}` is YYYY-MM-DD; exported PDFs carry matching `/PageLabels` (tiles: "iii B2").
-  - All output layouts (native, fixed sheets, tiles, scale-to-fit) are built in the pdf-lib stage from native-size printed pages, so tiles stay vector. Oversized pages are only rejected for native export.
-  - PNG export rasterizes the final PDF; sheets above 8192 px per side become several files (`-r1c1`, …), resolving Q11 with option (a).
-  - Export dialog adds page selection (all / selected / range) and remembers its choices in `board.export` (new optional `fitSmallPages`, `tileLabels`).
-  - Auto-arrange keeps the first page in place and lays pages out in output order (row, or a grid of ⌈√n⌉ columns).
-- **v0.9 · 2026-10-20** (M5 complete)
-  - M3 leftover done: below 25 % zoom, outline boxes show small previews of PDF regions and images rendered earlier (never rendered just for the preview), and text lines for notes.
-  - Filled in from sections 5.1–5.5: the board font (`board.fontFamily`) applies to paper content on screen, in print and in linked-frame measuring; missing-source placeholders have "Pick another…"; zoom to selection/page; oversized pages are allowed but flagged in the inspector (export tiles them).
-  - Interactive modules are one `tracker` type with three kinds: counter (−/+ within min/max, decimal steps), boxes (click fills up to a box; clicking the last filled one empties it) and checklist. The module's `label` is its title. Clicks are ordinary store edits (undo, save); Shift-click and drags still select and move it, and locking keeps it in place during play. Exports print the state without the −/+ buttons, or blank with `printBlank` for pencil play.
-  - Linked text frames: a `frame` module continues a note or text module (or another frame) via `from`, on any page. The text is cut into whole markdown blocks (paragraphs, lists, tables, fenced code, callouts; headings on their own), measured offscreen at each frame's width, and handed out greedily; a heading is never left last in a frame. Lines are never split and nothing reflows across pages, so hard rule 7 holds. The last frame shows the overflow marker when text is left over. Deleting a middle frame links its neighbours. Known limits: content that grows after rendering (late images, Dataview) isn't re-measured until the next change; footnotes and reference links don't cross block boundaries.
-- **v0.8 · 2026-10-20** (M3 and M4 complete)
-  - Saved views live in the board file (`views`). Dark-mode PDF viewing (`board.pdfDarkMode`) is viewing only; per-module `invert` and the `inkSaver` export option force raster for the affected modules.
-  - Booklet imposition: pages pad with blanks to a multiple of 4 and are placed two per side of a landscape sheet in saddle-stitch order (native sheet = two pages wide). Pages scale down to fit a half; "scale to fit" also scales them up. No bleed or crop marks in booklets.
-  - Bleed is printed by Chromium (each page printed larger, its background and edge-crossing modules extending into it); crop marks, TrimBox and BleedBox are added in the pdf-lib stage. Marks need a 10 mm margin around the bleed: native sheets grow, fixed sheets centre the page. Tiles never get bleed or marks.
-  - Master pages are ordinary pages flagged `isMaster` (replacing the planned top-level `masters` list), so they are edited with the normal tools. Pages set `master` to a master's ID and inherit its modules (drawn below their own, not selectable there), header, footer, background and safe area; the page's own values win. Masters are skipped by export, numbering and page ranges, and can't use a master themselves. See `docs/open-questions.md` Q14.
-  - Table of contents is a module (`type: "toc"`), so it can sit on any page with other content. It lists named, exported pages (not masters, not its own page) with their printed numbers, updates live, and its rows become PDF link annotations to the target page's first sheet (mapped through scaling, booklets, bleed and tiles). Links to pages outside an exported range are left out.
-  - Stale sources and freeze: note modules can be frozen to a markdown snapshot stored in the board (rendered against the note's path, so links and embeds still resolve; embeds stay live). A badge shows the snapshot date and flags when the live note differs. PDF crops record the PDF.js fingerprint of the file they were made on (`sourceId`); a replaced file shows "PDF changed: check this crop" until the crop is re-edited or marked as checked. Badges never print. See Q15.
-  - Fixed: vector PDF regions were missing from any export that re-lays pages onto sheets (tiles, scaled pages); pdf-lib embeds lazily, so the printed pages are flushed first.
-- **v0.6 · 2026-10-20** (M1 complete)
-  - Drag from the file explorer reads the `obsidian://open?…&file=…` URIs Obsidian puts on the drag (no internals).
-  - Shift-drag draws a marquee (also when starting on a page's paper); plain drag on empty board pans. Shift-click toggles; selections never mix pages and modules.
-  - Module styles render via a shared content box (border + padding), so on-screen and vector-exported PDF content match. `fit` overflow shrinks to at most 50 % before clipping.
-  - Rename tracking rewrites closed boards with `vault.process` and open boards through their store (undoable); boards that fail to parse or have a newer format are never touched.
-  - Rendered PDF crops are cached (default 512 MB, setting) and keyed by file mtime; module mounting is spread over frames (8 ms budget).
-- **v0.5 · 2026-10-19** (M0)
-  - A first level of detail lands in M0 rather than M3: below 25 % zoom, pages show module outlines instead of content, and PDF canvas resolution follows the zoom (re-rendered when it settles). At most 2 PDF renders run at once. The stress probe required these (`docs/perf.md`).
-  - `minAppVersion` is 1.6.6 (`FileManager.trashFile`), see `docs/open-questions.md` Q12.
-- **v0.4 · 2026-10-19** (after spike S8)
-  - Export is two-stage: Chromium prints the HTML layer at native page sizes; `@cantoo/pdf-lib` places vector PDF modules, builds sheets and tiles (vector), and adds bookmarks, page labels and metadata. PNG = rasterized final PDF.
-  - New `PdfModule.render: "auto" | "vector" | "raster"` (auto = vector unless something is stacked above) and `ExportDefaults.quality: "best" | "small"` (default best).
-  - `@cantoo/pdf-lib` becomes the one runtime dependency. M0's export includes vector PDF modules.
 - **v0.2 · 2026-10-19**
   - Manual page order moves from `page.index` to `board.pageOrder: string[]`.
   - Dropped `meta.modified` (it would change on every save and cause git/Sync noise).
@@ -493,6 +459,44 @@ Known costs of vector modules (spike S8), stated in the export dialog's help: th
   - `z` is kept as specified.
   - `page.label` renamed to `page.numberLabel` (avoids confusion with `page.name` and `module.label`). Pages with a custom or hidden number still count toward numbering and `{pages}`.
   - A page's custom number prints even when board numbering is off (an explicit per-page choice wins over the board default, as a page's own header already does). PDF page labels still need numbering on.
+- **v0.3 · 2026-10-19** (after spikes S1–S7, see `docs/spike-results.md`)
+  - Embeds are rendered by `MarkdownRenderer` natively; dropped our own embed expansion. Live updates use a transitive dependency set built from `metadataCache` embeds.
+  - Documented the light paper scope mechanism (re-declare `body` variables under `.pw-paper.theme-light`).
+  - Saves check for external changes and never silently overwrite them.
+  - Raster export canvases are capped at 8192 × 8192 px and verified with a pixel probe.
+  - Print pipeline (section 9.1) not yet changed: a two-stage Chromium + `pdf-lib` pipeline is under discussion.
+- **v0.4 · 2026-10-19** (after spike S8)
+  - Export is two-stage: Chromium prints the HTML layer at native page sizes; `@cantoo/pdf-lib` places vector PDF modules, builds sheets and tiles (vector), and adds bookmarks, page labels and metadata. PNG = rasterized final PDF.
+  - New `PdfModule.render: "auto" | "vector" | "raster"` (auto = vector unless something is stacked above) and `ExportDefaults.quality: "best" | "small"` (default best).
+  - `@cantoo/pdf-lib` becomes the one runtime dependency. M0's export includes vector PDF modules.
+- **v0.5 · 2026-10-19** (M0)
+  - A first level of detail lands in M0 rather than M3: below 25 % zoom, pages show module outlines instead of content, and PDF canvas resolution follows the zoom (re-rendered when it settles). At most 2 PDF renders run at once. The stress probe required these (`docs/perf.md`).
+  - `minAppVersion` is 1.6.6 (`FileManager.trashFile`), see `docs/open-questions.md` Q12.
+- **v0.6 · 2026-10-20** (M1 complete)
+  - Drag from the file explorer reads the `obsidian://open?…&file=…` URIs Obsidian puts on the drag (no internals).
+  - Shift-drag draws a marquee (also when starting on a page's paper); plain drag on empty board pans. Shift-click toggles; selections never mix pages and modules.
+  - Module styles render via a shared content box (border + padding), so on-screen and vector-exported PDF content match. `fit` overflow shrinks to at most 50 % before clipping.
+  - Rename tracking rewrites closed boards with `vault.process` and open boards through their store (undoable); boards that fail to parse or have a newer format are never touched.
+  - Rendered PDF crops are cached (default 512 MB, setting) and keyed by file mtime; module mounting is spread over frames (8 ms budget).
+- **v0.7 · 2026-10-20** (M2 complete)
+  - `{pages}` is the last page's number; `{date}` is YYYY-MM-DD; exported PDFs carry matching `/PageLabels` (tiles: "iii B2").
+  - All output layouts (native, fixed sheets, tiles, scale-to-fit) are built in the pdf-lib stage from native-size printed pages, so tiles stay vector. Oversized pages are only rejected for native export.
+  - PNG export rasterizes the final PDF; sheets above 8192 px per side become several files (`-r1c1`, …), resolving Q11 with option (a).
+  - Export dialog adds page selection (all / selected / range) and remembers its choices in `board.export` (new optional `fitSmallPages`, `tileLabels`).
+  - Auto-arrange keeps the first page in place and lays pages out in output order (row, or a grid of ⌈√n⌉ columns).
+- **v0.8 · 2026-10-20** (M3 and M4 complete)
+  - Saved views live in the board file (`views`). Dark-mode PDF viewing (`board.pdfDarkMode`) is viewing only; per-module `invert` and the `inkSaver` export option force raster for the affected modules.
+  - Booklet imposition: pages pad with blanks to a multiple of 4 and are placed two per side of a landscape sheet in saddle-stitch order (native sheet = two pages wide). Pages scale down to fit a half; "scale to fit" also scales them up. No bleed or crop marks in booklets.
+  - Bleed is printed by Chromium (each page printed larger, its background and edge-crossing modules extending into it); crop marks, TrimBox and BleedBox are added in the pdf-lib stage. Marks need a 10 mm margin around the bleed: native sheets grow, fixed sheets centre the page. Tiles never get bleed or marks.
+  - Master pages are ordinary pages flagged `isMaster` (replacing the planned top-level `masters` list), so they are edited with the normal tools. Pages set `master` to a master's ID and inherit its modules (drawn below their own, not selectable there), header, footer, background and safe area; the page's own values win. Masters are skipped by export, numbering and page ranges, and can't use a master themselves. See `docs/open-questions.md` Q14.
+  - Table of contents is a module (`type: "toc"`), so it can sit on any page with other content. It lists named, exported pages (not masters, not its own page) with their printed numbers, updates live, and its rows become PDF link annotations to the target page's first sheet (mapped through scaling, booklets, bleed and tiles). Links to pages outside an exported range are left out.
+  - Stale sources and freeze: note modules can be frozen to a markdown snapshot stored in the board (rendered against the note's path, so links and embeds still resolve; embeds stay live). A badge shows the snapshot date and flags when the live note differs. PDF crops record the PDF.js fingerprint of the file they were made on (`sourceId`); a replaced file shows "PDF changed: check this crop" until the crop is re-edited or marked as checked. Badges never print. See Q15.
+  - Fixed: vector PDF regions were missing from any export that re-lays pages onto sheets (tiles, scaled pages); pdf-lib embeds lazily, so the printed pages are flushed first.
+- **v0.9 · 2026-10-20** (M5 complete)
+  - M3 leftover done: below 25 % zoom, outline boxes show small previews of PDF regions and images rendered earlier (never rendered just for the preview), and text lines for notes.
+  - Filled in from sections 5.1–5.5: the board font (`board.fontFamily`) applies to paper content on screen, in print and in linked-frame measuring; missing-source placeholders have "Pick another…"; zoom to selection/page; oversized pages are allowed but flagged in the inspector (export tiles them).
+  - Interactive modules are one `tracker` type with three kinds: counter (−/+ within min/max, decimal steps), boxes (click fills up to a box; clicking the last filled one empties it) and checklist. The module's `label` is its title. Clicks are ordinary store edits (undo, save); Shift-click and drags still select and move it, and locking keeps it in place during play. Exports print the state without the −/+ buttons, or blank with `printBlank` for pencil play.
+  - Linked text frames: a `frame` module continues a note or text module (or another frame) via `from`, on any page. The text is cut into whole markdown blocks (paragraphs, lists, tables, fenced code, callouts; headings on their own), measured offscreen at each frame's width, and handed out greedily; a heading is never left last in a frame. Lines are never split and nothing reflows across pages, so hard rule 7 holds. The last frame shows the overflow marker when text is left over. Deleting a middle frame links its neighbours. Known limits: content that grows after rendering (late images, Dataview) isn't re-measured until the next change; footnotes and reference links don't cross block boundaries.
 - **v0.9 · 2026-10-20 (interface pass, step 1; see docs/ui-reorganisation.md)**
   - User-facing wording: the file is a "patchwork" (New patchwork, Patchwork settings, Untitled patchwork); "board" is no longer used in the UI. Internal names and the file format are unchanged.
   - One tabbed **Patchwork settings** dialog (Layout, Numbering, Appearance, Document) replaces the inspector's board section and the small Board settings dialog. The inspector with nothing selected only links to Settings and Export.
@@ -583,3 +587,7 @@ Known costs of vector modules (spike S8), stated in the export dialog's help: th
   - Resizing a note or text box: the dragged top or bottom edge snaps to where the text ends (within the guide distance, ~6 px on screen), ahead of the grid, with a guide line. The bottom edge also snaps under any block of the text (paragraph, list item, table row, heading), so a box showing part of a longer note or section stops right under its last visible line instead of leaving the next heading's top margin as a gap. The same applies to the boxes of a chain of linked frames (the rest of the text moves on to the next frame); a frame keeps a line that overshoots it by up to 0.25 mm, so a box snapped right under a line doesn't lose it to sub-pixel differences between measuring and showing. The grid, which neighbours sit on too, kept the edge from stopping right under the text. Alt still places freely. Notes set to shrink or grow to their text don't snap.
   - Linked frames: text is measured offscreen in the same font and theme it shows in. The paper rule copied the stylesheet default of Obsidian's text-font setting (`--font-text-override`) over the user's choice, so with a custom font in Settings → Appearance the frames were measured in the default font: text wrapped differently than on screen, frames ended up to a few cm early, and a box resized under its last line lost it. Paper now keeps the user's font (it showed the default before); the measuring box follows the board's theme (paper or app theme) and each frame's own font; a theme, snippet or font change re-measures the chains.
   - PNG export: each sheet is one image however large (Q11 now option b). Sheets over 8192 px per side at the chosen DPI (a 450 mm page at 500 dpi) used to come out as several files (`-r1c1`, `-r1c2`, …); they are now drawn in strips under the canvas cap and streamed into one PNG, which also records the DPI.
+- **v0.21 · 2026-12-21 (first public release)**
+  - Released as **Patchwork Boards**, id `patchwork-boards`: the id `patchwork` and the name "Patchwork" belong to another plugin in the community directory. The `.patchwork` extension, the view types and the file format are unchanged; the hover source and the dev-vault plugin folder follow the id.
+  - The stress-test command and its code are in development builds only (`src/dev/`, `PW_DEV`).
+  - §13 closed; user guide, technical manual and CHANGELOG added; the testing guide folded into `docs/qa.md`.

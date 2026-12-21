@@ -1,6 +1,6 @@
 # Spell index
 
-Dataview output, to test rendering of plugin code blocks. Requires the Dataview plugin. provafreezepenepene3 ciccio
+Dataview output, to test rendering of plugin code blocks. Requires the Dataview plugin.
 
 ```dataview
 TABLE level, school

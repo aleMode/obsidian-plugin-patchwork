@@ -48,7 +48,7 @@ Status 2026-11-14: phases 0–2 and the tweaks are done (sections 1–3). What i
 **Repo**
 
 - [x] Stray screenshots, the conflict-copy fixture and two exported PDFs removed. `3214cdb`
-- [x] Stress-test command stays visible (answer: no).
+- [x] Stress-test command stays visible (answer: no). *Changed 2026-12-21:* development builds only (`src/dev/`), so a release carries neither the command nor its code.
 - [x] Windows job in CI. A clean `npm ci` on Windows installs rolldown's binding; the failure during the review came from a stale local `node_modules`. `7803903`
 - [x] **Q10** Windows is a supported dev platform. The author is updating `CLAUDE.md`; README notes the e2e window size.
 - [x] The four e2e failures were the 1024 × 800 window. The runner now sizes the window to 1920 × 1040 and restores it; all 37 suites pass on Windows. `dd4d02b`
@@ -80,11 +80,11 @@ Status 2026-11-14: phases 0–2 and the tweaks are done (sections 1–3). What i
 
 ## 4. Open
 
-- [ ] **Layering move** (`paperScope`, `furniture`, `moduleTitle` out of `view/`). You asked for the trade-off:
+- [ ] **Layering move** (`paperScope`, `furniture`, `moduleTitle` out of `view/`): kept as a GitHub issue, not a release blocker. The trade-off:
   - *Upside:* `export/` would stop importing the view layer, so the print path reads and tests on its own, and a future view change can't break exports by accident.
   - *Downside:* about ten files change imports for no visible change, and a new shared folder (`src/render/` already holds caches) blurs what goes where. `paperScope` and `furniture` touch the DOM, so they can't go into `model/`.
   - *Recommendation:* do it only when one of these files changes for a real reason; today it is churn.
 - [x] `followups` merged into `main` (2026-11-14).
-- [ ] Manual pass over the QA list (`docs/qa.md`, "Review follow-ups").
-- [ ] Before a public release (Q8): plugin ID, `@electron/remote` usage in review, test on the oldest claimed Obsidian version.
-- [ ] Dev loop: `npm run dev` copies `styles.css` only when the code rebuilds, so a CSS-only edit needs a touch of a `.ts` file (or a manual copy) to show up.
+- [ ] Manual pass over the QA list (`docs/qa.md`, "Review follow-ups"): part of the release QA (December 2026).
+- [x] Before a public release (Q8): plugin ID `patchwork-boards` (`patchwork` is taken in the directory); `@electron/remote` only in `src/export/printAdapter.ts`, disclosed in the README and held by `tests/publishRules.test.ts` (the directory's preview scan is the last word); oldest claimed version 1.6.7 tested (open-questions Q12). 2026-12-21.
+- [ ] Dev loop: `npm run dev` copies `styles.css` only when the code rebuilds, so a CSS-only edit needs a touch of a `.ts` file (or a manual copy) to show up. Kept as a GitHub issue.

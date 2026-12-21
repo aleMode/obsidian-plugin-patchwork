@@ -40,7 +40,7 @@ try {
 		if (vv.getAbstractFileByPath('_e2e')) await vv.delete(vv.getAbstractFileByPath('_e2e'), true);
 		await vv.createFolder('_e2e');
 		await vv.create('_e2e/scratch.md', ${JSON.stringify(NOTE)});
-		await app.plugins.plugins.patchwork.createBoard(vv.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(vv.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 800));
 		${V} app.workspace.setActiveLeaf(L, { focus: true });
 		v.store.update((f) => ({ ...f, pages: [{ ...f.pages[0], id: 'a', modules: [

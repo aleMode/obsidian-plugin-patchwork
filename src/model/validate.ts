@@ -219,7 +219,7 @@ function validateBoard(raw: unknown): ParseResult {
 	}
 
 	const is = new Issues();
-	if (readOnly) is.warnings.push(`This board was saved by a newer version of Patchwork (format ${raw.version as number}); it is open read-only.`);
+	if (readOnly) is.warnings.push(`This board was saved by a newer version of Patchwork Boards (format ${raw.version as number}); it is open read-only.`);
 	if (file.unit === undefined) file.unit = 'mm';
 	is.optional(file, 'unit', 'file', oneOf('mm'), '"mm"');
 	is.optional(file, 'meta', 'file', isObj, 'an object');

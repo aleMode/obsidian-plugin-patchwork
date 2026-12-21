@@ -7,7 +7,7 @@ export function renderErrorView(el: HTMLElement, errors: string[], raw: string, 
 	const box = el.createDiv({ cls: 'pw-error-view' });
 	box.createEl('h3', { text: 'This patchwork could not be opened' });
 	box.createEl('p', {
-		text: 'Patchwork will not change this file. Fix it in a text editor or restore it from a backup, then reload.',
+		text: 'Patchwork Boards will not change this file. Fix it in a text editor or restore it from a backup, then reload.',
 	});
 	const list = box.createEl('ul');
 	for (const e of errors.slice(0, 50)) list.createEl('li', { text: e });

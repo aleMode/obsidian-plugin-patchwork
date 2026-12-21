@@ -1,6 +1,6 @@
 {
-	"id": "patchwork",
-	"name": "Patchwork",
+	"id": "patchwork-boards",
+	"name": "Patchwork Boards",
 	"version": "0.0.1",
 	"minAppVersion": "1.6.7",
 	"description": "Compose boards of fixed-size pages from live references to notes and PDF regions, and export them to PDF or PNG.",

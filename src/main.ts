@@ -1,16 +1,14 @@
 import { Notice, Plugin, TFile, TFolder } from 'obsidian';
 import { newBoardFile } from './model/defaults';
 import { presetById } from './model/presets';
+import { installStressTools } from './dev/stressTools';
 import { serializeBoard } from './model/serialize';
-import { generateStressBoard, type StressSources } from './model/stress';
 import { CropModal } from './ui/CropModal';
-import { StressBoardModal } from './ui/StressBoardModal';
 import { BitmapCache } from './render/bitmapCache';
 import { ThumbnailCache } from './render/thumbnails';
 import { DEFAULT_SETTINGS, type PatchworkSettings, PatchworkSettingTab } from './settings';
 import { onVaultRename } from './sources/linkTracker';
 import { PdfDocCache } from './sources/pdfSource';
-import { isPdf } from './sources/fileKinds';
 import { ActiveBoard } from './view/activeBoard';
 import { BoardViewport } from './view/BoardViewport';
 import { HOVER_SOURCE } from './view/liveContent';
@@ -28,6 +26,8 @@ const IDLE_CACHE_MS = 60_000;
 export default class PatchworkPlugin extends Plugin {
 	pdfDocs!: PdfDocCache;
 	bitmaps!: BitmapCache;
+	/** Development builds only (src/dev/stressTools.ts), for scripts/perf/. */
+	createStressBoard?: (pages: number, modulesPerPage: number) => Promise<TFile | null>;
 	thumbs = new ThumbnailCache();
 	settings: PatchworkSettings = { ...DEFAULT_SETTINGS };
 	activeBoard = new ActiveBoard();
@@ -48,7 +48,7 @@ export default class PatchworkPlugin extends Plugin {
 			}),
 		);
 		this.addSettingTab(new PatchworkSettingTab(this.app, this));
-		this.registerHoverLinkSource(HOVER_SOURCE, { display: 'Patchwork', defaultMod: true });
+		this.registerHoverLinkSource(HOVER_SOURCE, { display: 'Patchwork Boards', defaultMod: true });
 		this.registerEvent(this.app.vault.on('rename', (file, oldPath) => void onVaultRename(this.app, oldPath, file.path)));
 		const services = {
 			pdfDocs: this.pdfDocs,
@@ -128,14 +128,9 @@ export default class PatchworkPlugin extends Plugin {
 		this.addBoardCommand('toggle-outline', 'Toggle outline and views panel', (v) => v.toggleOutline());
 		this.addBoardCommand('toggle-minimap', 'Toggle minimap', (v) => v.toggleMinimap());
 
-		// A performance tool for development; users have no use for it.
-		if (PW_DEV) {
-			this.addCommand({
-				id: 'generate-stress-board',
-				name: 'Generate stress-test board',
-				callback: () => new StressBoardModal(this.app, (pages, modulesPerPage) => void this.createStressBoard(pages, modulesPerPage)).open(),
-			});
-		}
+		// A performance tool for development; users have no use for it. A production build drops
+		// this branch and, with it, the whole of src/dev/.
+		if (PW_DEV) installStressTools(this);
 
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
@@ -229,30 +224,9 @@ export default class PatchworkPlugin extends Plugin {
 			await this.app.workspace.getLeaf(true).openFile(created);
 			return created;
 		} catch (e) {
-			new Notice(`Patchwork: could not create the patchwork: ${e instanceof Error ? e.message : String(e)}`);
+			new Notice(`Patchwork Boards: could not create the patchwork: ${e instanceof Error ? e.message : String(e)}`);
 			return null;
 		}
-	}
-
-	/** A board of N pages × M modules built from files in the vault, for profiling (SPEC 8.9). */
-	async createStressBoard(pages: number, modulesPerPage: number): Promise<TFile | null> {
-		const files = this.app.vault.getFiles();
-		const sources: StressSources = {
-			notes: files.filter((f) => f.extension === 'md').slice(0, 200).map((f) => f.path),
-			images: files.filter((f) => /^(png|jpe?g|webp|gif)$/i.test(f.extension)).slice(0, 50).map((f) => f.path),
-			pdfs: [],
-		};
-		for (const f of files.filter(isPdf).slice(0, 10)) {
-			try {
-				const doc = await this.pdfDocs.acquire(f.path);
-				sources.pdfs.push({ path: f.path, pages: doc.numPages });
-				this.pdfDocs.release(f.path);
-			} catch {
-				// Unreadable PDFs are simply not used.
-			}
-		}
-		const board = generateStressBoard(sources, { pages, modulesPerPage, seed: 1 });
-		return this.createBoard(this.app.vault.getRoot(), board, `Stress patchwork ${pages}x${modulesPerPage}`);
 	}
 
 	/** "Untitled patchwork.patchwork", then "Untitled patchwork 1.patchwork", … in the given folder. */

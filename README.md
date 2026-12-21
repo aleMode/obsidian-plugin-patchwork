@@ -1,4 +1,4 @@
-# Patchwork
+# Patchwork Boards
 
 Compose fixed-size pages from live pieces of your notes and PDFs, then export them to PDF or PNG.
 
@@ -19,12 +19,12 @@ Good for game-master screens and handouts, cheat sheets and study cards, one-pag
 
 ## Getting started
 
-1. In Obsidian, open **Settings → Community plugins → Browse**, search for **Patchwork**, then select **Install** and **Enable**.
-2. Run **Patchwork: New patchwork** from the command palette, select the ribbon icon, or right-click a folder and choose **New patchwork**. You get a patchwork with one A4 page.
+1. In Obsidian, open **Settings → Community plugins → Browse**, search for **Patchwork Boards**, then select **Install** and **Enable**.
+2. Run **Patchwork Boards: New patchwork** from the command palette, select the ribbon icon, or right-click a folder and choose **New patchwork**. You get a patchwork with one A4 page.
 3. Drag notes, PDFs and images from the file explorer onto the page, or use the toolbar's **Note**, **PDF**, **Shape** and **More** buttons.
 4. Select **Export** to write a PDF (or PNGs) next to the patchwork.
 
-To install manually, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/aleMode/obsidian-plugin-patchwork/releases/latest) into `<your vault>/.obsidian/plugins/patchwork/`, then enable **Patchwork** under **Settings → Community plugins**.
+To install manually, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/aleMode/obsidian-plugin-patchwork/releases/latest) into `<your vault>/.obsidian/plugins/patchwork-boards/`, then enable **Patchwork Boards** under **Settings → Community plugins**.
 
 ## Using it
 
@@ -35,6 +35,8 @@ To install manually, download `main.js`, `manifest.json` and `styles.css` from t
 - **Navigating:** pan with the scroll wheel, by dragging empty space, or by holding Space. Zoom with Ctrl+wheel or a pinch. Ctrl/Cmd+0 zooms to fit, and Ctrl/Cmd+1 zooms to 100%.
 - **View → Keyboard and mouse** lists every shortcut.
 
+The [user guide](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/docs/user-guide.md) covers every module, option and export setting.
+
 ## Requirements and limitations
 
 - **Desktop only** (Windows, macOS, Linux). PDF export uses Electron's print engine, which the mobile apps don't have.
@@ -44,14 +46,26 @@ To install manually, download `main.js`, `manifest.json` and `styles.css` from t
 
 ## Privacy and permissions
 
-- **No network access.** Patchwork makes no network requests and has no telemetry, ads or account.
+- **No network access.** Patchwork Boards makes no network requests and has no telemetry, ads or account.
 - **Stays in your vault.** It reads the notes, PDFs and images you place on a patchwork. It writes `.patchwork` files, exported PDFs and PNGs, and pasted images, all inside your vault.
 - **Clipboard:** used only when you copy or paste modules.
-- **Electron:** to export PDFs at exact page sizes, Patchwork calls Chromium's `printToPDF` through `@electron/remote`. This is the only Electron API it uses, and the reason the plugin is desktop only.
+- **Electron:** to export PDFs at exact page sizes, Patchwork Boards calls Chromium's `printToPDF` through `@electron/remote`. This is the only Electron API it uses, and the reason the plugin is desktop only.
 
 ## File format
 
-A `.patchwork` file is JSON. Positions and sizes are stored in millimetres. Patchwork keeps any keys it doesn't recognise when it saves. If a file can't be read, Patchwork shows the error and the raw text, and never overwrites the file.
+A `.patchwork` file is JSON. Positions and sizes are stored in millimetres. Patchwork Boards keeps any keys it doesn't recognise when it saves. If a file can't be read, it shows the error and the raw text, and never overwrites the file.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [User guide](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/docs/user-guide.md) | using the plugin |
+| [Changelog](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/CHANGELOG.md) | what changed, version by version |
+| [Technical manual](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/docs/technical-manual.md) | how it is built |
+| [Spec](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/SPEC.md) | the product rules, the data model and the design history |
+| [Docs index](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/docs/README.md) | the working records: performance, QA, reviews, open questions |
+
+Bug reports and ideas are welcome as [GitHub issues](https://github.com/aleMode/obsidian-plugin-patchwork/issues).
 
 ## Credits
 
@@ -67,7 +81,7 @@ Requirements: Node.js 24 and Obsidian desktop.
 
 ```sh
 npm install
-npm run dev        # watch build into test-vault/.obsidian/plugins/patchwork/
+npm run dev        # watch build into test-vault/.obsidian/plugins/patchwork-boards/
 npm run build      # type-check and production build (main.js at the repo root)
 npm run check      # build, lint and tests: what CI runs
 npm run e2e        # end-to-end suites in scripts/e2e/ against a running dev Obsidian
@@ -76,9 +90,7 @@ npm run fixtures   # regenerate the binary fixtures in test-vault/
 
 Open `./test-vault` as a vault in Obsidian, and choose **Trust author and enable plugins** the first time. After a rebuild, run **Reload app without saving** from the command palette. `scripts/launchObsidian.sh` (or `scripts/launchObsidian.ps1` on Windows) starts Obsidian on the test vault with an isolated profile and remote debugging on port 9222, which the end-to-end and performance scripts (`scripts/perf/`, results in `docs/perf.md`) use.
 
-Design and scope are in [`SPEC.md`](SPEC.md). Notes, QA steps and reviews are in [`docs/`](docs/).
-
-Releasing: run `npm version <x.y.z>` (this updates `manifest.json` and `versions.json`, and tags without a `v`), then `git push --follow-tags`. The release workflow builds the plugin, attests it, and drafts a GitHub release with `main.js`, `manifest.json` and `styles.css`. Add notes and publish it.
+Releasing: move *Unreleased* in `CHANGELOG.md` under the new version, run `npm version <x.y.z>` (this updates `package.json`, `manifest.json` and `versions.json`, and tags without a `v`), then `git push --follow-tags`. The release workflow runs the checks, attests the build, and drafts a GitHub release with `main.js`, `manifest.json` and `styles.css`. Try it in a fresh vault, then publish it ([technical manual](https://github.com/aleMode/obsidian-plugin-patchwork/blob/main/docs/technical-manual.md) §8).
 
 ## Licence
 

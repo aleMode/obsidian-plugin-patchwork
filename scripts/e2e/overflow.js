@@ -16,7 +16,7 @@ const d = vault.getAbstractFileByPath(DIR);
 if (d) await vault.delete(d, true);
 await vault.createFolder(DIR);
 try {
-	const file = await app.plugins.plugins.patchwork.createBoard(vault.getAbstractFileByPath(DIR));
+	const file = await app.plugins.plugins['patchwork-boards'].createBoard(vault.getAbstractFileByPath(DIR));
 	await sleep(300);
 	const view = app.workspace.getLeavesOfType('patchwork-board').map((l) => l.view).find((v) => v.file === file);
 	const setPolicy = (overflow) =>

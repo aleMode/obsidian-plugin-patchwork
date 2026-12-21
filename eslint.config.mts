@@ -23,6 +23,8 @@ export default defineConfig(
 		languageOptions: {
 			globals: {
 				...globals.browser,
+				// Set by esbuild's `define` (src/buildFlags.d.ts): true in development builds only.
+				PW_DEV: 'readonly',
 			},
 			parserOptions: {
 				projectService: {

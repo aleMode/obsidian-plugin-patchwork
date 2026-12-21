@@ -1,7 +1,7 @@
 // M2 acceptance (SPEC 11): no export crashes on the stress board. Exports the 100-page × 3-module
 // stress board in both qualities and reports time, size and memory. Run inside Obsidian:
 //   node scripts/cdp.mjs -f scripts/perf/exportStress.js
-const plugin = app.plugins.plugins.patchwork;
+const plugin = app.plugins.plugins['patchwork-boards'];
 const rss = () => Math.round(process.memoryUsage().rss / 2 ** 20);
 const heap = () => Math.round(performance.memory.usedJSHeapSize / 2 ** 20);
 const old = app.vault.getAbstractFileByPath('Stress board 100x3.patchwork');

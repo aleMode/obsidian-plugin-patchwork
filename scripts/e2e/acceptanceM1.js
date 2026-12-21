@@ -18,7 +18,7 @@ if (d) await vault.delete(d, true);
 await vault.createFolder(DIR);
 let restore = null;
 try {
-	const file = await app.plugins.plugins.patchwork.createBoard(vault.getAbstractFileByPath(DIR));
+	const file = await app.plugins.plugins['patchwork-boards'].createBoard(vault.getAbstractFileByPath(DIR));
 	await sleep(300);
 	const view = app.workspace.getLeavesOfType('patchwork-board').map((l) => l.view).find((v) => v.file === file);
 	view.store.update((f) => ({ ...f, pages: [{ ...f.pages[0], modules: [

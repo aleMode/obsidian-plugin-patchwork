@@ -4,7 +4,7 @@
 // measures first paint, panning frame times, dragging a module, saving, renaming a folder of notes the
 // board shows, and memory. Results go in docs/perf.md.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const plugin = app.plugins.plugins.patchwork;
+const plugin = app.plugins.plugins['patchwork-boards'];
 const rss = () => Math.round(process.memoryUsage().rss / 2 ** 20);
 const longTasks = [];
 const po = new PerformanceObserver((l) => l.getEntries().forEach((e) => longTasks.push(Math.round(e.duration))));

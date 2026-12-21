@@ -13,7 +13,7 @@ try {
 		const v = app.vault;
 		if (v.getAbstractFileByPath('_e2e')) await v.delete(v.getAbstractFileByPath('_e2e'), true);
 		await v.createFolder('_e2e');
-		await app.plugins.plugins.patchwork.createBoard(v.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(v.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 400));`);
 	await inView(`view.store.update((f) => ({ ...f, pages: [f.pages[0], { id: 'far', name: 'Far', x: 2000, y: 1500, w: 210, h: 297, modules: [] }] }));
 		s.zoomToFit(); await new Promise((r) => setTimeout(r, 300));`);

@@ -33,7 +33,7 @@ try {
 		const v = app.vault;
 		if (v.getAbstractFileByPath('_e2e')) await v.delete(v.getAbstractFileByPath('_e2e'), true);
 		await v.createFolder('_e2e');
-		await app.plugins.plugins.patchwork.createBoard(v.getAbstractFileByPath('_e2e'));
+		await app.plugins.plugins['patchwork-boards'].createBoard(v.getAbstractFileByPath('_e2e'));
 		await new Promise((r) => setTimeout(r, 400));`);
 	const text = Array.from({ length: 30 }, (_, i) => `Paragraph ${i + 1} of the linked text.`).join('\n\n');
 	await inView(`view.store.update((f) => {
