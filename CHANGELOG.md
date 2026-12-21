@@ -8,6 +8,8 @@ before the first release is the changelog in `SPEC.md`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
 The first public release, as **Patchwork Boards** (plugin id
 `patchwork-boards`; the name "Patchwork" belongs to another plugin in the
 community directory). Patchwork files keep their `.patchwork` extension.
@@ -38,4 +40,5 @@ can be removed: its only setting files are the plugin settings below.
   bleed and crop marks, bookmarks, page labels and a clickable table of
   contents; PNG (one image per sheet, at the print resolution); `.canvas`.
 
-[Unreleased]: https://github.com/aleMode/obsidian-plugin-patchwork/commits/main
+[Unreleased]: https://github.com/aleMode/obsidian-plugin-patchwork/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/aleMode/obsidian-plugin-patchwork/releases/tag/1.0.0
