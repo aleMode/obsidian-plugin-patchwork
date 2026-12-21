@@ -81,6 +81,7 @@ describe('the community directory rules', () => {
 		const m = /!\[[^\]]*\]\(([^)]+)\)/.exec(top);
 		expect(m, 'an image in the first ten lines').not.toBeNull();
 		expect(existsSync(m![1]!), m![1]).toBe(true);
+		for (const [, src] of readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) expect(existsSync(src!), src).toBe(true);
 	});
 
 	it('keeps README links working on the directory listing', () => {

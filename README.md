@@ -17,6 +17,8 @@ Good for game-master screens and handouts, cheat sheets and study cards, one-pag
 - **Export:** PDF with vector text and vector PDF regions (or a smaller raster version), page ranges, sheet sizes with poster tiling, booklets, bleed and crop marks, bookmarks, page labels and a clickable table of contents. Also PNG, an ink saver option and `.canvas`.
 - **Use mode:** the patchwork becomes a dashboard where links open to the side, and checkboxes and trackers can be clicked, but nothing moves.
 
+![Arrange mode: an A4 landscape page on white paper with note sections, a tracker, an image and a PDF region; a note is selected and its context bar is open](docs/images/arrange.png)
+
 ## Getting started
 
 1. In Obsidian, open **Settings → Community plugins → Browse**, search for **Patchwork Boards**, then select **Install** and **Enable**.
@@ -27,6 +29,9 @@ Good for game-master screens and handouts, cheat sheets and study cards, one-pag
 To install manually, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/aleMode/obsidian-plugin-patchwork/releases/latest) into `<your vault>/.obsidian/plugins/patchwork-boards/`, then enable **Patchwork Boards** under **Settings → Community plugins**.
 
 ## Using it
+
+![The crop editor on a rulebook PDF: page navigation, zoom, contents and search above the page, a crop rectangle drawn over a paragraph](docs/images/crop-editor.png)
+
 
 - **Toolbar:** switch between **Arrange** and **Use**, add a page or a module, zoom, undo and redo, open **Settings** for the whole patchwork, **Export**, and **View** (the outline and saved views, the minimap, the sidebar inspector).
 - **Selecting:** a selected module shows a context bar above it, and `⋯` opens its properties. Double-click a text box or note to edit it in place, or a PDF region to crop it. In the crop editor, type a page number, zoom, use Page Up and Page Down, or double-click text to crop to its paragraph.
